@@ -81,12 +81,12 @@
   gap: 36px;
   font-size: 14.5px;
 }
-.sh-links a {
+.sh-links > a {
   position: relative;
   padding: 6px 0;
   color: var(--text-2);
 }
-.sh-links a::after {
+.sh-links > a::after {
   content: '';
   position: absolute;
   left: 0;
@@ -99,14 +99,14 @@
   transform-origin: left;
   transition: transform 0.18s ease;
 }
-.sh-links a:hover {
+.sh-links > a:hover {
   color: var(--white);
 }
-.sh-links a:hover::after,
-.sh-links a[aria-current='page']::after {
+.sh-links > a:hover::after,
+.sh-links > a[aria-current='page']::after {
   transform: scaleX(1);
 }
-.sh-links a[aria-current='page'] {
+.sh-links > a[aria-current='page'] {
   color: var(--cobalt);
 }
 .sh-login {
@@ -172,7 +172,7 @@
     transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease, visibility 0s linear 0.25s;
   }
   .sh--open .sh-links {
-    max-height: 360px;
+    max-height: 640px;
     padding: 8px 0 12px;
     opacity: 1;
     visibility: visible;
@@ -181,11 +181,11 @@
   .sh--open.sh--scrolled {
     margin-bottom: 16px;
   }
-  .sh-links a {
+  .sh-links > a {
     padding: 14px 4px;
     border-top: 1px solid var(--line-soft);
   }
-  .sh-links a::after {
+  .sh-links > a::after {
     display: none;
   }
 }
@@ -193,5 +193,156 @@
 @media (max-width: 480px) {
   .sh-actions .btn {
     display: none;
+  }
+}
+
+/* Solutions menu */
+.sh-sol {
+  position: relative;
+}
+.sh-sol-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.sh-sol-btn svg {
+  transition: transform 0.15s ease;
+}
+.sh-sol-btn:hover,
+.sh-sol--open .sh-sol-btn {
+  color: var(--white);
+}
+.sh-sol-btn.is-active {
+  color: var(--cobalt);
+}
+.sh-sol--open .sh-sol-btn svg {
+  transform: rotate(180deg);
+}
+.sh-sol-btn:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.sh-sol-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: -22px;
+  width: 380px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(15, 30, 70, 0.05), 0 18px 40px -20px rgba(15, 30, 70, 0.3);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease, visibility 0s linear 0.12s;
+}
+/* keeps the hover alive while the pointer crosses the gap */
+.sh-sol-panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -16px;
+  height: 16px;
+}
+.sh-sol--open .sh-sol-panel {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.12s ease;
+}
+.sh-sol-label {
+  display: block;
+  padding: 6px 12px 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--subtle);
+}
+.sh-sol-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  color: var(--white);
+}
+.sh-sol-item:hover,
+.sh-sol-item:focus-visible {
+  background: var(--surface-2);
+  color: var(--white);
+  outline: none;
+}
+.sh-sol-item svg {
+  flex: none;
+}
+.sh-sol-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sh-sol-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sh-sol-line {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.sh-sol-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 12px 12px 6px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ice);
+}
+
+@media (max-width: 980px) {
+  .sh-sol {
+    border-top: 1px solid var(--line-soft);
+  }
+  .sh-sol-btn {
+    width: 100%;
+    justify-content: space-between;
+    padding: 14px 4px;
+  }
+  .sh-sol-panel {
+    position: static;
+    width: auto;
+    display: none;
+    margin: 0 0 10px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border-color: transparent;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transition: none;
+  }
+  .sh-sol-panel::before {
+    display: none;
+  }
+  .sh-sol--open .sh-sol-panel {
+    display: block;
+  }
+  .sh-sol-item:hover {
+    background: var(--surface);
+  }
+  .sh-sol-label {
+    padding-top: 8px;
   }
 }

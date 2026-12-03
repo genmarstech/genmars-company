@@ -97,3 +97,17 @@
   font-size: 14.5px;
   color: var(--signal);
 }
+
+.pr-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pr-actions {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}

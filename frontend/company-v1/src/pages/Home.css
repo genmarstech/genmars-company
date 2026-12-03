@@ -471,3 +471,64 @@
 .hm-rotate {
   white-space: nowrap;
 }
+
+/* Our own product (Velora) */
+.hm-product {
+  padding-top: 104px;
+  scroll-margin-top: 80px;
+}
+.hm-product-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 40px;
+  padding: 36px 40px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.hm-product-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+}
+.hm-product-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ice);
+}
+.hm-product-name {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hm-product-name h2 {
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--white);
+}
+.hm-product-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+@media (max-width: 760px) {
+  .hm-product {
+    padding-top: 72px;
+  }
+  .hm-product-card {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 28px 22px;
+  }
+  .hm-product-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+  }
+}

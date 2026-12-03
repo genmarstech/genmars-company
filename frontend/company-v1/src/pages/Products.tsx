@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { apiFetch } from '../api'
 import { Icon } from '../components/Icon'
+import { Link } from '../components/Link'
+import { VeloraMark } from '../components/VeloraMark'
+import { VELORA, solutionPath } from '../data/solutions'
 import './Products.css'
 
 const products = [
@@ -15,12 +18,6 @@ const products = [
     tagline: 'Identity checks for fintechs and SACCOs.',
     text: 'Secure onboarding that verifies customers’ documents and details, with an audit trail your compliance team can trust.',
     points: ['Document and selfie checks', 'Risk flags and review queue', 'Data Protection Act aware'],
-  },
-  {
-    name: 'Velora',
-    tagline: 'Bookings, staff and payments for salons and spas.',
-    text: 'Clients book online and get reminders; you see your day, your team’s schedule and takings at a glance.',
-    points: ['Online booking and reminders', 'Staff schedules and commissions', 'Takings by day and stylist'],
   },
 ]
 
@@ -43,23 +40,50 @@ function useLiveProducts() {
 }
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+const isVelora = (name: string) => name.trim().toLowerCase().startsWith('velora')
 
 export function Products() {
   const live = useLiveProducts()
-  const extra = live.filter((l) => !products.some((p) => same(p.name, l.name)))
+  const extra = live.filter((l) => !isVelora(l.name) && !products.some((p) => same(p.name, l.name)))
 
   return (
     <>
       <section className="wrap pr-hero">
-        <span className="eyebrow eyebrow--line">Genmars Labs</span>
-        <h1 className="pr-title">Products we’re building.</h1>
+        <span className="eyebrow eyebrow--line">Products by Genmars</span>
+        <h1 className="pr-title">Software we build and run ourselves.</h1>
         <p className="lead pr-lead">
-          Alongside client work, we’re building our own products for problems we see again and again. Join the early-access
-          list and we’ll let you know when each one opens.
+          Alongside client work, we build our own products for problems we see again and again. Velora is live now. The
+          others are still in development, and you can join the early-access list for them.
         </p>
       </section>
 
       <section className="wrap pr-grid" aria-label="Products">
+        <article className="card pr-card pr-card--live">
+          <div className="pr-card-top">
+            <span className="pr-name">
+              <VeloraMark size={36} />
+              <h2>{VELORA.fullName}</h2>
+            </span>
+            <span className="pr-tag pr-tag--live">Live</span>
+          </div>
+          <p className="pr-tagline">{VELORA.line}</p>
+          <p className="muted">
+            Customers book online, and you manage appointments, services, staff and clients from one place.
+          </p>
+          <ul className="tick">
+            <li>Your own online booking page</li>
+            <li>Daily schedule for you and your staff</li>
+            <li>Clients, payments and simple reports</li>
+          </ul>
+          <div className="pr-actions">
+            <Link to={solutionPath(VELORA)} className="btn btn--sm">
+              Learn more <Icon name="arrow" size={16} />
+            </Link>
+            <a href={VELORA.url} target="_blank" rel="noopener" className="text-link">
+              {VELORA.urlLabel}
+            </a>
+          </div>
+        </article>
         {extra.map((l) => (
           <article key={`live-${l.id}`} className="card pr-card">
             <div className="pr-card-top">

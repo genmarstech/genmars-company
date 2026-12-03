@@ -7,6 +7,7 @@ import { About } from './pages/About'
 import { Contact } from './pages/Contact'
 import { Privacy, Terms } from './pages/Legal'
 import { Products } from './pages/Products'
+import { Velora } from './pages/Velora'
 import { HowWeWork } from './pages/HowWeWork'
 import { Services } from './pages/Services'
 import { Onboarding } from './pages/Onboarding'
@@ -23,7 +24,9 @@ const routes: Record<string, Route> = {
   '/how-we-work': { title: 'How we work · Genmars Tech', page: HowWeWork },
   '/contact': { title: 'Contact us · Genmars Tech', page: Contact },
   '/about': { title: 'About us · Genmars Tech', page: About },
-  '/products': { title: 'Products · Genmars Labs', page: Products },
+  '/products': { title: 'Products · Genmars Tech', page: Products },
+  '/solutions/velora': { title: 'Velora Bookings · A Genmars product', page: Velora },
+  '/velora': { title: 'Velora Bookings · A Genmars product', page: Velora },
   '/privacy': { title: 'Privacy policy · Genmars Tech', page: Privacy },
   '/terms': { title: 'Terms of service · Genmars Tech', page: Terms },
   '/login': { title: 'Sign in · Genmars Tech', page: LoginPage, bare: true },
