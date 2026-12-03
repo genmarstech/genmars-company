@@ -18,7 +18,7 @@
 .pr-grid {
   padding-bottom: 96px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 16px;
 }
 .pr-card {
@@ -56,46 +56,20 @@
   margin-top: auto;
   align-self: flex-start;
 }
+.pr-card--live {
+  grid-column: span 2;
+}
+@media (max-width: 760px) {
+  .pr-card--live {
+    grid-column: auto;
+  }
+}
 .pr-tagline {
   font-weight: 500;
   color: var(--text-2);
 }
 .pr-card .muted {
   font-size: 15px;
-}
-.pr-form {
-  margin-top: auto;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.pr-form input {
-  flex: 1 1 180px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--white);
-}
-.pr-form input:focus {
-  outline: none;
-  border-color: var(--cobalt);
-}
-.pr-form .field-error {
-  flex-basis: 100%;
-}
-.pr-done {
-  margin-top: auto;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14.5px;
-  color: var(--signal);
 }
 
 .pr-name {
