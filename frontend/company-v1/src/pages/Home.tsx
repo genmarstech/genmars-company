@@ -6,6 +6,8 @@ import { HeroFlow } from '../components/HeroFlow'
 import { RotatingWords } from '../components/RotatingWords'
 import { ServiceCard } from '../components/ServiceCard'
 import { TrustSections } from '../components/TrustSections'
+import { VeloraMark } from '../components/VeloraMark'
+import { VELORA, solutionPath } from '../data/solutions'
 import { formatKes, services, whatsappLink } from '../data/site'
 import './Home.css'
 
@@ -192,6 +194,31 @@ export function Home() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* Our own product */}
+      <section id="products" className="wrap hm-product" aria-labelledby="hm-velora">
+        <div className="hm-product-card">
+          <div className="hm-product-main">
+            <span className="hm-product-label">Our first product</span>
+            <div className="hm-product-name">
+              <VeloraMark size={44} />
+              <h2 id="hm-velora">{VELORA.fullName}</h2>
+            </div>
+            <p className="muted">
+              Booking software for salons, barbershops, spas and clinics. Customers book online, and the business runs
+              its day from one screen. Built and run by Genmars.
+            </p>
+          </div>
+          <div className="hm-product-links">
+            <Link to={solutionPath(VELORA)} className="btn btn--sm">
+              See Velora <Icon name="arrow" size={16} />
+            </Link>
+            <a href={VELORA.url} target="_blank" rel="noopener" className="text-link">
+              {VELORA.urlLabel}
+            </a>
+          </div>
+        </div>
       </section>
 
       {/* Commitments */}
