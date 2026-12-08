@@ -205,3 +205,42 @@ export type ActivityEvent = {
 }
 
 export type SearchResult = { kind: 'client' | 'project' | 'invoice' | 'lead' | 'order' | 'task'; id: number; title: string; subtitle: string; url: string }
+
+export type Hub = {
+  stats: {
+    tasks_due: number
+    tasks_open: number
+    tasks_done_trend: number[]
+    active_projects: number
+    milestones_trend: number[]
+    minutes_this_week: number
+    minutes_last_week: number
+    minutes_trend: number[]
+  }
+  tasks: { id: number; title: string; status: 'todo' | 'doing'; priority: string; due_date: string | null; overdue: boolean; project: string; project_id: number | null; client: string }[]
+  projects_scope: 'mine' | 'all'
+  projects: { id: number; name: string; summary: string; client: string; kind: 'client' | 'internal'; health: string; health_label: string; progress: number; due_date: string | null; hours_trend: number[] }[]
+  activity: { at: string; kind: 'task' | 'milestone' | 'live' | 'order' | 'paid' | 'lead' | 'message'; title: string; detail: string; url: string }[]
+}
+
+/** From the Meetings service (backend-meetings). */
+export type UpcomingMeeting = {
+  id: number
+  title: string
+  category: string
+  category_label: string
+  status: 'planned' | 'live'
+  scheduled_start: string
+  scheduled_end: string | null
+  meet_uri: string
+  conference_status: string
+  project_name: string
+  people: string[]
+}
+
+export type MeetingsOverview = {
+  upcoming: UpcomingMeeting[]
+  upcoming_count: number
+  trends: { upcoming: number[]; held: number[] }
+  google: { connected: boolean; status: string; status_label: string }
+}
