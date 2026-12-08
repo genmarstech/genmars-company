@@ -373,3 +373,50 @@ class MeetingsTests(APITestCase):
         self.assertEqual(sum(data['trends']['upcoming']), 1)
         self.assertEqual(len(data['trends']['held']), 8)
         self.assertEqual(data['upcoming'][0]['people'][:1], ['Edwin Mwangi'])
+
+
+class ClientMeetingsTests(APITestCase):
+    """GET /api/v1/meetings/mine/ for the client portal."""
+
+    def setUp(self):
+        self.edwin = User.objects.create(email='edwin@example.com', full_name='Edwin Mwangi', is_staff=True)
+        self.alice = User.objects.create(email='alice@example.com', full_name='Alice Client')
+        self.bob = User.objects.create(email='bob@example.com', full_name='Bob Client')
+        self.mine = Project.objects.create(client=self.alice, name='Website redesign', status='in_progress')
+        self.bobs = Project.objects.create(client=self.bob, name='Bob shop', status='in_progress')
+        soon = timezone.now() + timedelta(days=1)
+
+        def meeting(title, start=soon, **kw):
+            return Meeting.objects.create(title=title, scheduled_start=start, scheduled_end=start + timedelta(minutes=30), organizer=self.edwin, **kw)
+
+        self.call = meeting('Homepage review', project=self.mine, meet_uri='https://meet.google.com/abc', conference_status='ready')
+        Participant.objects.create(meeting=self.call, email='ALICE@example.com', name='Alice', response='accepted')
+        Participant.objects.create(meeting=self.call, user=self.edwin, email='edwin@example.com', role='organizer')
+        other = meeting('Bob only', project=self.bobs)
+        Participant.objects.create(meeting=other, email='bob@example.com')
+        shared = meeting('Joint workshop', project=self.bobs, start=soon + timedelta(days=1))
+        Participant.objects.create(meeting=shared, email='alice@example.com')
+        meeting('Team stand-up')  # internal, Alice not invited
+        old = meeting('Last month', start=timezone.now() - timedelta(days=30))
+        Participant.objects.create(meeting=old, email='alice@example.com')
+        declined = meeting('Declined one')
+        Participant.objects.create(meeting=declined, email='alice@example.com', response='declined')
+        self.client.force_authenticate(self.alice)
+
+    def test_only_meetings_i_am_invited_to(self):
+        rows = self.client.get('/api/v1/meetings/mine/').json()['upcoming']
+        self.assertEqual([r['title'] for r in rows], ['Homepage review', 'Joint workshop'])
+        self.assertEqual(rows[0]['meet_uri'], 'https://meet.google.com/abc')
+        self.assertEqual(rows[0]['project'], 'Website redesign')
+        self.assertEqual(rows[0]['host'], 'Edwin Mwangi')
+        # someone else's project name stays hidden
+        self.assertEqual(rows[1]['project'], '')
+        self.assertNotIn('participants', rows[0])
+
+    def test_clients_still_cannot_reach_the_team_api(self):
+        self.assertEqual(self.client.get('/api/v1/meetings/overview/').status_code, 403)
+        self.assertEqual(self.client.get(f'/api/v1/meetings/{self.call.id}/').status_code, 403)
+
+    def test_needs_sign_in(self):
+        anonymous = self.client_class()
+        self.assertIn(anonymous.get('/api/v1/meetings/mine/').status_code, (401, 403))

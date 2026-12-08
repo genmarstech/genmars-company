@@ -1,13 +1,12 @@
 from django.conf import settings
 from django.core.mail import send_mail
-from django.db.models import Sum
 from rest_framework import mixins, permissions, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from applications_communications.models import Enquiry
 from applications_communications.notifications import notify_new_enquiry
 from applications_communications.serializers import PortalRequestSerializer
-from .models import Invoice, Message, Milestone, Order, Project
+from .models import Invoice, Message, Project
 from .serializers import InvoiceSerializer, LiveProductSerializer, MessageSerializer, ProjectDetailSerializer, ProjectSerializer
 
 # Every view here only ever returns the signed-in client's own records,
@@ -26,41 +25,6 @@ class LiveProductsView(APIView):
 
     def get(self, request):
         return Response(LiveProductSerializer(live_products(), many=True).data)
-
-
-class SummaryView(APIView):
-    """Numbers and recent activity for the portal dashboard."""
-
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get(self, request):
-        user = request.user
-        projects = Project.objects.filter(client=user)
-        invoices = Invoice.objects.filter(client=user).exclude(status=Invoice.Status.DRAFT)
-        unpaid = invoices.filter(status__in=[Invoice.Status.SENT, Invoice.Status.OVERDUE])
-
-        activity = []
-        for m in Milestone.objects.filter(project__client=user, status=Milestone.Status.DONE, completed_at__isnull=False).select_related('project').order_by('-completed_at')[:5]:
-            activity.append({'kind': 'milestone', 'text': f"{m.title} completed", 'project': m.project.name, 'at': m.completed_at})
-        for msg in Message.objects.filter(client=user).exclude(sender=user).order_by('-created_at')[:5]:
-            activity.append({'kind': 'message', 'text': 'New message from Genmars', 'project': msg.project.name if msg.project else '', 'at': msg.created_at})
-        activity.sort(key=lambda a: a['at'], reverse=True)
-
-        return Response({
-            'active_projects': sum(1 for p in projects if p.is_active),
-            'completed_projects': projects.filter(status=Project.Status.COMPLETED).count(),
-            'invoices': invoices.count(),
-            'unpaid_total': unpaid.aggregate(total=Sum('amount'))['total'] or 0,
-            'unread_messages': Message.objects.filter(client=user, read_by_client=False).exclude(sender=user).count(),
-            'projects': ProjectSerializer(projects.exclude(status=Project.Status.COMPLETED)[:4], many=True).data,
-            'activity': activity[:6],
-            'open_orders': Order.objects.filter(client=user, status__in=Order.OPEN).count(),
-            'products': LiveProductSerializer(live_products(), many=True).data,
-            'quotes_waiting': [
-                {'id': o.id, 'number': o.number, 'service': o.service_name, 'price': o.quoted_price, 'valid_until': o.quote_valid_until}
-                for o in Order.objects.filter(client=user, status=Order.Status.QUOTED)
-            ],
-        })
 
 
 class ProjectViewSet(viewsets.ReadOnlyModelViewSet):

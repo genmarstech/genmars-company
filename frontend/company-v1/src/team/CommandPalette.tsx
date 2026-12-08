@@ -7,8 +7,11 @@ import type { SearchResult } from './types'
 
 type Item = { key: string; group: string; title: string; subtitle?: string; url: string; hint?: string }
 
+type Page = { key: string; title: string; url: string }
+type Action = { title: string; url: string; hint?: string }
+
 // "g" then a letter jumps to a page, like Gmail and Linear.
-const PAGES: { key: string; title: string; url: string }[] = [
+const TEAM_PAGES: Page[] = [
   { key: 't', title: 'Today', url: '/team' },
   { key: 'w', title: 'My work', url: '/team/work' },
   { key: 'c', title: 'Clients', url: '/team/clients' },
@@ -22,13 +25,32 @@ const PAGES: { key: string; title: string; url: string }[] = [
   { key: 'b', title: 'Brand kit', url: '/team/brand' },
 ]
 
-const ACTIONS: { title: string; url: string; hint?: string }[] = [
+const TEAM_ACTIONS: Action[] = [
   { title: 'New task', url: '/team/work?new=1', hint: 'N' },
   { title: 'Log time', url: '/team/time' },
   { title: 'New project', url: '/team/projects?new=1' },
   { title: 'New invoice', url: '/team/invoices?new=1' },
   { title: 'Orders needing a quote', url: '/team/orders?view=needs_quote' },
 ]
+
+const CLIENT_PAGES: Page[] = [
+  { key: 'd', title: 'Dashboard', url: '/portal' },
+  { key: 'p', title: 'My projects', url: '/portal/projects' },
+  { key: 'o', title: 'Orders', url: '/portal/orders' },
+  { key: 'i', title: 'Invoices', url: '/portal/invoices' },
+  { key: 'm', title: 'Messages', url: '/portal/messages' },
+  { key: 's', title: 'Settings', url: '/portal/settings' },
+]
+
+const CLIENT_ACTIONS: Action[] = [
+  { title: 'Order a service', url: '/portal/orders/new' },
+  { title: 'Send us a message', url: '/portal/messages' },
+]
+
+const SCOPES = {
+  team: { pages: TEAM_PAGES, actions: TEAM_ACTIONS, search: '/api/v1/team/search/', placeholder: 'Search clients, projects, invoices, leads, tasks…', newTask: true },
+  client: { pages: CLIENT_PAGES, actions: CLIENT_ACTIONS, search: '/api/v1/portal/search/', placeholder: 'Search your projects, orders and invoices…', newTask: false },
+}
 
 const KIND_GROUP: Record<SearchResult['kind'], string> = {
   client: 'Clients',
@@ -47,7 +69,8 @@ function typingIn(target: EventTarget | null) {
 
 
 /** Search everything and jump anywhere. Ctrl/⌘ K or / to open; g + letter to jump; ? for the list. */
-export function CommandPalette() {
+export function CommandPalette({ scope = 'team' }: { scope?: keyof typeof SCOPES }) {
+  const { pages: PAGES, actions: ACTIONS, search, placeholder, newTask } = SCOPES[scope]
   const [open, setOpen] = useState(false)
   const [help, setHelp] = useState(false)
   const [q, setQ] = useState('')
@@ -87,7 +110,7 @@ export function CommandPalette() {
       } else if (e.key === '?') {
         e.preventDefault()
         show(true)
-      } else if (e.key === 'n' || e.key === 'N') {
+      } else if (newTask && (e.key === 'n' || e.key === 'N')) {
         navigate('/team/work?new=1')
       } else if (e.key === 'g') {
         gPressed = Date.now()
@@ -107,7 +130,7 @@ export function CommandPalette() {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener(OPEN_EVENT, onOpen)
     }
-  }, [open])
+  }, [open, PAGES, newTask])
 
   useEffect(() => {
     if (open) input.current?.focus()
@@ -120,7 +143,7 @@ export function CommandPalette() {
     let cancelled = false
     const t = window.setTimeout(async () => {
       try {
-        const res = await authFetch(`/api/v1/team/search/?q=${encodeURIComponent(term)}`)
+        const res = await authFetch(`${search}?q=${encodeURIComponent(term)}`)
         const json = res.ok ? ((await res.json()) as SearchResult[]) : []
         if (!cancelled) {
           setResults(json)
@@ -136,7 +159,7 @@ export function CommandPalette() {
       cancelled = true
       window.clearTimeout(t)
     }
-  }, [q])
+  }, [q, search])
 
   const items: Item[] = useMemo(() => {
     const term = q.trim().toLowerCase()
@@ -145,7 +168,7 @@ export function CommandPalette() {
     const actions = ACTIONS.filter((a) => match(a.title)).map((a) => ({ key: `a-${a.title}`, group: 'Actions', title: a.title, url: a.url, hint: a.hint }))
     const pages = PAGES.filter((p) => match(p.title)).map((p) => ({ key: `p-${p.key}`, group: 'Go to', title: p.title, url: p.url, hint: `G ${p.key.toUpperCase()}` }))
     return term ? [...found, ...actions, ...pages] : [...actions, ...pages]
-  }, [q, results])
+  }, [q, results, PAGES, ACTIONS])
 
   useEffect(() => {
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
@@ -193,7 +216,7 @@ export function CommandPalette() {
               setLoading(searching)
               if (!searching) setResults([])
             }}
-            placeholder="Search clients, projects, invoices, leads, tasks…"
+            placeholder={placeholder}
             role="combobox"
             aria-expanded="true"
             aria-controls="cp-list"
@@ -206,7 +229,7 @@ export function CommandPalette() {
         </div>
 
         {help ? (
-          <Shortcuts />
+          <Shortcuts pages={PAGES} newTask={newTask} />
         ) : (
           <ul className="cp-list" id="cp-list" role="listbox" ref={list}>
             {q.trim().length >= 2 && !loading && results.length === 0 && <li className="cp-none">Nothing matches “{q.trim()}”.</li>}
@@ -250,11 +273,11 @@ export function CommandPalette() {
   )
 }
 
-function Shortcuts() {
+function Shortcuts({ pages: PAGES, newTask }: { pages: Page[]; newTask: boolean }) {
   const rows: [string[], string][] = [
     [[MOD_KEY, 'K'], 'Search and go anywhere'],
     [['/'], 'Search'],
-    [['N'], 'New task'],
+    ...(newTask ? [[['N'], 'New task'] as [string[], string]] : []),
     [['?'], 'This list'],
     ...PAGES.map((p): [string[], string] => [['G', p.key.toUpperCase()], p.title]),
   ]

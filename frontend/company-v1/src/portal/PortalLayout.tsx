@@ -8,13 +8,15 @@ import { MOD_KEY, openPalette } from '../team/paletteKeys'
 import { TimerChip } from '../team/Timer'
 import { AttentionBell, TeamTopBar } from '../team/TopBar'
 import { MEETINGS_URL } from '../team/meetingsLink'
+import { ClientTopBar, PendingBell } from './ClientTopBar'
+import { useSummary } from './summaryStore'
 import './portal.css'
 
 type NavItem = { to: string; label: string; icon: 'layout' | 'code' | 'card' | 'chat' | 'gear' | 'team' | 'mail' | 'check' | 'flow' | 'chart' | 'pen' | 'clock' | 'cart' | 'video' }
 
 const clientNav: NavItem[] = [
   { to: '/portal', label: 'Dashboard', icon: 'layout' },
-  { to: '/portal/projects', label: 'Projects', icon: 'code' },
+  { to: '/portal/projects', label: 'My projects', icon: 'code' },
   { to: '/portal/orders', label: 'Orders', icon: 'cart' },
   { to: '/portal/invoices', label: 'Invoices', icon: 'card' },
   { to: '/portal/messages', label: 'Messages', icon: 'chat' },
@@ -93,6 +95,7 @@ export function PortalLayout({ title, subtitle, actions, children, nav = clientN
     .join('')
     .toUpperCase()
 
+  const client = role === 'Client'
   const home = nav[0].to
   const isActive = (to: string) => (to === home ? path === home : path.startsWith(to))
 
@@ -106,7 +109,7 @@ export function PortalLayout({ title, subtitle, actions, children, nav = clientN
             <span className="pt-tech">TECH</span>
           </span>
         </Link>
-        {search && (
+        {(search || client) && (
           <button type="button" className="pt-search" onClick={openPalette}>
             <Icon name="search" size={16} />
             <span>Search</span>
@@ -130,10 +133,23 @@ export function PortalLayout({ title, subtitle, actions, children, nav = clientN
             >
               <Icon name={n.icon} size={18} strokeWidth={1.8} />
               {n.label}
+              {client && n.to === '/portal/messages' && <UnreadCount />}
             </Link>
             ),
           )}
         </nav>
+        {client && (
+          <div className="pt-help">
+            <span className="pt-help-icon" aria-hidden="true">
+              <Icon name="support" size={20} />
+            </span>
+            <strong>Need help?</strong>
+            <p>Ask the team anything about your project.</p>
+            <Link to="/portal/messages" className="btn btn--sm pt-help-btn" onClick={() => setMenuOpen(false)}>
+              Message us <Icon name="arrow" size={14} />
+            </Link>
+          </div>
+        )}
         <div className="pt-user">
           <span className="pt-avatar" aria-hidden="true">
             {initials}
@@ -177,7 +193,8 @@ export function PortalLayout({ title, subtitle, actions, children, nav = clientN
           <div className="pt-mbar-tools">
             {search && narrow && <TimerChip />}
             {search && narrow && <AttentionBell />}
-            {search && (
+            {client && narrow && <PendingBell />}
+            {(search || client) && (
               <button type="button" className="pt-icon-btn" aria-label="Search" onClick={openPalette}>
                 <Icon name="search" size={18} />
               </button>
@@ -185,6 +202,7 @@ export function PortalLayout({ title, subtitle, actions, children, nav = clientN
           </div>
         </div>
         {search && !narrow && <TeamTopBar initials={initials} name={user?.full_name ?? ''} />}
+        {client && !narrow && <ClientTopBar initials={initials} name={user?.full_name ?? ''} />}
         {bare ? null : (
         <header className="pt-top">
           <div className="pt-head">
@@ -203,8 +221,19 @@ export function PortalLayout({ title, subtitle, actions, children, nav = clientN
         </main>
       </div>
       {search && <CommandPalette />}
+      {client && <CommandPalette scope="client" />}
     </div>
   )
+}
+
+function UnreadCount() {
+  const { data } = useSummary()
+  const n = data?.unread_messages ?? 0
+  return n > 0 ? (
+    <span className="pt-nav-count" aria-label={`${n} unread`}>
+      {n > 99 ? '99+' : n}
+    </span>
+  ) : null
 }
 
 export function TeamLayout(props: { title: string; subtitle?: string; actions?: ReactNode; children: ReactNode; bare?: boolean }) {
