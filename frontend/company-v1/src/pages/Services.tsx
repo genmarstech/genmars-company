@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { ContactSection } from '../components/ContactSection'
 import { Icon } from '../components/Icon'
-import { ServiceArt } from '../components/ServiceArt'
 import { formatKes, services } from '../data/site'
 import { Link } from '../components/Link'
+import { LazyArt } from '../components/art/LazyArt'
 import './Services.css'
+
+const loadCity = () => import('../components/art/pixelCity')
 
 const models = [
   {
@@ -59,8 +61,8 @@ export function Services() {
             Kenyan shillings, and every project gets a written, fixed quote.
           </p>
         </div>
-        <div className="sv-hero-art" aria-hidden="true">
-          <ServiceArt slug="custom-software" />
+        <div className="sv-hero-art sv-city">
+          <LazyArt load={loadCity} className="sv-city-canvas" />
         </div>
       </section>
 

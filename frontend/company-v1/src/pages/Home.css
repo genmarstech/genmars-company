@@ -532,3 +532,19 @@
     gap: 18px;
   }
 }
+
+/* Halftone ribbon behind "What you can count on" */
+.hm-about {
+  position: relative;
+  overflow: hidden;
+}
+.hm-about-wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hm-about-inner {
+  position: relative;
+}

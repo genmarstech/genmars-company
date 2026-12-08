@@ -344,3 +344,28 @@
   margin-top: 14px;
   align-self: flex-start;
 }
+
+/* Pixel city in the hero */
+.sv-hero-art.sv-city {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  max-width: 540px;
+  aspect-ratio: 1 / 0.86;
+}
+.sv-city-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+@media (max-width: 680px) {
+  .sv-hero-art.sv-city {
+    display: block;
+    flex-basis: 100%;
+    max-width: 100%;
+    aspect-ratio: 1 / 0.7;
+  }
+}

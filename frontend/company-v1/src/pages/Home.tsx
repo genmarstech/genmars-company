@@ -3,6 +3,8 @@ import { Icon } from '../components/Icon'
 import { Link } from '../components/Link'
 import { ServiceArt } from '../components/ServiceArt'
 import { HeroFlow } from '../components/HeroFlow'
+import { HowWeBuild } from '../components/HowWeBuild'
+import { LazyArt } from '../components/art/LazyArt'
 import { RotatingWords } from '../components/RotatingWords'
 import { ServiceCard } from '../components/ServiceCard'
 import { TrustSections } from '../components/TrustSections'
@@ -13,24 +15,7 @@ import './Home.css'
 
 const sectors = ['Shops & retail', 'Clinics', 'Schools', 'SACCOs', 'Logistics', 'Hotels & salons', 'Professional firms']
 
-const steps = [
-  {
-    title: 'We talk',
-    text: 'A free call or meeting to understand your business and what you need. No jargon, no obligation.',
-  },
-  {
-    title: 'You get a fixed quote',
-    text: 'A written scope, timeline and one price. Nothing starts until you are happy with it.',
-  },
-  {
-    title: 'We build, you see progress',
-    text: 'A short update and a working preview every week, so there are no surprises at the end.',
-  },
-  {
-    title: 'Launch and support',
-    text: 'We go live, train your team and stay on call. Support continues on a monthly plan if you want it.',
-  },
-]
+const loadWave = () => import('../components/art/halftoneWave')
 
 const commitments = [
   {
@@ -176,25 +161,8 @@ export function Home() {
 
       <TrustSections />
 
-      {/* Process */}
-      <section id="process" className="wrap hm-section">
-        <div className="hm-head">
-          <span className="eyebrow">How we work</span>
-          <h2 className="h2">Clear steps, from first call to launch.</h2>
-          <Link to="/how-we-work" className="text-link">
-            See the full process <Icon name="arrow" size={16} />
-          </Link>
-        </div>
-        <ol className="hm-steps">
-          {steps.map((s, i) => (
-            <li key={s.title} className="hm-step">
-              <span className="hm-step-n">Step {i + 1}</span>
-              <h3>{s.title}</h3>
-              <p className="muted">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {/* Process, told with the network hand */}
+      <HowWeBuild />
 
       {/* Our own product */}
       <section id="products" className="wrap hm-product" aria-labelledby="hm-velora">
@@ -223,6 +191,7 @@ export function Home() {
 
       {/* Commitments */}
       <section id="about" className="hm-about">
+        <LazyArt load={loadWave} className="hm-about-wave" followSection />
         <div className="wrap hm-about-inner">
           <div className="hm-about-head">
             <span className="eyebrow">Working with us</span>
