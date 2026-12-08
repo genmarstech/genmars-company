@@ -6,6 +6,8 @@ import { navigate, usePathname } from '../router'
 import { CommandPalette } from '../team/CommandPalette'
 import { MOD_KEY, openPalette } from '../team/paletteKeys'
 import { TimerChip } from '../team/Timer'
+import { AttentionBell, TeamTopBar } from '../team/TopBar'
+import { MEETINGS_URL } from '../team/meetingsLink'
 import './portal.css'
 
 type NavItem = { to: string; label: string; icon: 'layout' | 'code' | 'card' | 'chat' | 'gear' | 'team' | 'mail' | 'check' | 'flow' | 'chart' | 'pen' | 'clock' | 'cart' | 'video' }
@@ -23,7 +25,7 @@ const teamNav: NavItem[] = [
   { to: '/team', label: 'Today', icon: 'layout' },
   { to: '/team/work', label: 'My work', icon: 'check' },
   // the Meetings tool is its own site (frontend/meetings)
-  { to: import.meta.env.VITE_MEETINGS_URL || 'https://meetings.genmars.co.ke', label: 'Meetings', icon: 'video' },
+  { to: MEETINGS_URL, label: 'Meetings', icon: 'video' },
   { to: '/team/clients', label: 'Clients', icon: 'team' },
   { to: '/team/projects', label: 'Projects', icon: 'code' },
   { to: '/team/orders', label: 'Orders', icon: 'cart' },
@@ -51,8 +53,10 @@ function useNarrow() {
   )
 }
 
-export function PortalLayout({ title, subtitle, actions, children, nav = clientNav, role = 'Client', search = false }: {
+export function PortalLayout({ title, subtitle, actions, children, nav = clientNav, role = 'Client', search = false, bare = false }: {
   search?: boolean
+  /** the page draws its own heading */
+  bare?: boolean
   title: string
   subtitle?: string
   actions?: ReactNode
@@ -172,6 +176,7 @@ export function PortalLayout({ title, subtitle, actions, children, nav = clientN
           </Link>
           <div className="pt-mbar-tools">
             {search && narrow && <TimerChip />}
+            {search && narrow && <AttentionBell />}
             {search && (
               <button type="button" className="pt-icon-btn" aria-label="Search" onClick={openPalette}>
                 <Icon name="search" size={18} />
@@ -179,18 +184,20 @@ export function PortalLayout({ title, subtitle, actions, children, nav = clientN
             )}
           </div>
         </div>
+        {search && !narrow && <TeamTopBar initials={initials} name={user?.full_name ?? ''} />}
+        {bare ? null : (
         <header className="pt-top">
           <div className="pt-head">
             <h1>{title}</h1>
             {subtitle && <p>{subtitle}</p>}
           </div>
-          {(actions || (search && !narrow)) && (
+          {actions && (
             <div className="pt-actions">
-              {search && !narrow && <TimerChip />}
               {actions}
             </div>
           )}
         </header>
+        )}
         <main id="main" className="pt-content">
           {children}
         </main>
@@ -200,7 +207,7 @@ export function PortalLayout({ title, subtitle, actions, children, nav = clientN
   )
 }
 
-export function TeamLayout(props: { title: string; subtitle?: string; actions?: ReactNode; children: ReactNode }) {
+export function TeamLayout(props: { title: string; subtitle?: string; actions?: ReactNode; children: ReactNode; bare?: boolean }) {
   return <PortalLayout {...props} nav={teamNav} role="Genmars team" search />
 }
 

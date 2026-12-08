@@ -1,5 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import SimpleRouter
+from .hub import HubView
 from .orders import TeamOrderViewSet, TeamServiceViewSet
 from .team import (
     TeamClientViewSet, TeamInvoiceViewSet, TeamLinkViewSet, TeamMessageViewSet, TeamMilestoneViewSet,
@@ -30,6 +31,7 @@ urlpatterns = [
     path("threads/", TeamThreadsView.as_view(), name='team-threads'),
     path("finance/", TeamFinanceView.as_view(), name='team-finance'),
     path("brand/<path:path>", TeamBrandFileView.as_view(), name='team-brand-file'),
+    path("hub/", HubView.as_view(), name='team-hub'),
     path("today/", TodayView.as_view(), name='team-today'),
     path("search/", SearchView.as_view(), name='team-search'),
     path("profitability/", ProfitabilityView.as_view(), name='team-profitability'),
