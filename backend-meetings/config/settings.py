@@ -35,7 +35,7 @@ ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG 
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 # Only the meetings site may call this API from a browser.
-CORS_ALLOWED_ORIGINS = env_list('DJANGO_CORS_ALLOWED_ORIGINS', 'http://localhost:5174' if DEBUG else 'https://meetings.genmars.co.ke')
+CORS_ALLOWED_ORIGINS = env_list('DJANGO_CORS_ALLOWED_ORIGINS', 'http://localhost:5174,http://localhost:5173' if DEBUG else 'https://meetings.genmars.co.ke,https://genmars.co.ke,https://www.genmars.co.ke')
 CORS_URLS_REGEX = r'^/api/.*$'
 
 # No django.contrib.auth or admin: users, groups and permissions belong to the main API. People sign in
@@ -113,7 +113,7 @@ else:
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL') or f"Genmars Tech <{os.getenv('EMAIL') or 'info@genmars.co.ke'}>"
 
 # The meetings site, for redirects after Google sign-in.
-MEETINGS_URL = os.getenv('MEETINGS_URL', 'http://localhost:5174' if DEBUG else 'https://meetings.genmars.co.ke').rstrip('/')
+MEETINGS_URL = os.getenv('MEETINGS_URL', 'http://localhost:5174,http://localhost:5173' if DEBUG else 'https://meetings.genmars.co.ke,https://genmars.co.ke,https://www.genmars.co.ke').rstrip('/')
 # The team dashboard on the main site, for links in emails.
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'https://www.genmars.co.ke').rstrip('/')
 
