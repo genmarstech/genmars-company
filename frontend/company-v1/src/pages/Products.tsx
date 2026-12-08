@@ -4,7 +4,10 @@ import { Icon } from '../components/Icon'
 import { Link } from '../components/Link'
 import { VeloraMark } from '../components/VeloraMark'
 import { VELORA, solutionPath } from '../data/solutions'
+import { LazyArt } from '../components/art/LazyArt'
 import './Products.css'
+
+const loadSphere = () => import('../components/art/tileSphere')
 
 
 type Live = { id: number; name: string; summary: string; url: string }
@@ -35,12 +38,15 @@ export function Products() {
   return (
     <>
       <section className="wrap pr-hero">
-        <span className="eyebrow eyebrow--line">Products by Genmars</span>
-        <h1 className="pr-title">Software we build and run ourselves.</h1>
-        <p className="lead pr-lead">
-          Alongside client work, we build our own products for problems we see again and again. Velora Bookings is the
-          first one, and it’s live now.
-        </p>
+        <div className="pr-hero-copy">
+          <span className="eyebrow eyebrow--line">Products by Genmars</span>
+          <h1 className="pr-title">Software we build and run ourselves.</h1>
+          <p className="lead pr-lead">
+            Alongside client work, we build our own products for problems we see again and again. Velora Bookings is the
+            first one, and it’s live now.
+          </p>
+        </div>
+        <LazyArt load={loadSphere} className="pr-hero-art" />
       </section>
 
       <section className="wrap pr-grid" aria-label="Products">

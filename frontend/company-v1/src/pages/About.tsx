@@ -1,7 +1,10 @@
 import { Icon } from '../components/Icon'
 import { Link } from '../components/Link'
 import { TrustSections } from '../components/TrustSections'
+import { LazyArt } from '../components/art/LazyArt'
 import './About.css'
+
+const loadGlobe = () => import('../components/art/circuitGlobe')
 
 const promises = [
   { title: 'Clarity over jargon', text: 'Fixed scopes, plain-language updates and a client portal you can check any time.' },
@@ -14,8 +17,11 @@ export function About() {
   return (
     <>
       <section className="wrap ab-hero">
-        <span className="eyebrow eyebrow--line">About Genmars</span>
-        <h1 className="ab-title">We build the software businesses deserve.</h1>
+        <div className="ab-hero-copy">
+          <span className="eyebrow eyebrow--line">About Genmars</span>
+          <h1 className="ab-title">We build the software businesses deserve.</h1>
+        </div>
+        <LazyArt load={loadGlobe} className="ab-hero-art" />
       </section>
 
       <section className="wrap ab-story">

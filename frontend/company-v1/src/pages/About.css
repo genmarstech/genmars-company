@@ -1,9 +1,30 @@
 .ab-hero {
-  padding-top: 72px;
-  padding-bottom: 56px;
+  padding-top: 40px;
+  padding-bottom: 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  align-items: center;
+  gap: 32px;
+}
+.ab-hero-copy {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+.ab-hero-art {
+  display: block;
+  width: 100%;
+  height: 360px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+@media (max-width: 860px) {
+  .ab-hero {
+    grid-template-columns: 1fr;
+  }
+  .ab-hero-art {
+    height: 280px;
+  }
 }
 .ab-title {
   max-width: 900px;
