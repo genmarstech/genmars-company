@@ -45,7 +45,7 @@ class PortalTests(APITestCase):
         self.assertEqual(float(data['unpaid_total']), 30000)
         self.assertEqual(data['unread_messages'], 1)
         self.assertEqual([p['name'] for p in data['projects']], ['Website redesign'])
-        self.assertEqual({a['kind'] for a in data['activity']}, {'milestone', 'message'})
+        self.assertLessEqual({'milestone', 'message'}, {a['kind'] for a in data['activity']})
 
     def test_projects_are_private(self):
         names = [p['name'] for p in self.client.get('/api/v1/portal/projects/').data]

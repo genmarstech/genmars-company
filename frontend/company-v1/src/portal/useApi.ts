@@ -92,17 +92,43 @@ export type Message = {
 /** A Genmars product that's in production and open for people to use. */
 export type LiveProduct = { id: number; name: string; summary: string; url: string; went_live_at: string | null }
 
+export type PendingItem = { kind: 'quote' | 'invoice' | 'message'; title: string; detail: string; url: string }
+
+export type ActivityKind = 'milestone' | 'message' | 'paid' | 'invoice' | 'order'
+
 export type Summary = {
   active_projects: number
   completed_projects: number
+  milestones_done_this_month: number
+  milestones_trend: number[]
   invoices: number
   unpaid_total: string | number
+  total_spent: string | number
+  spent_this_month: number
+  spent_trend: number[]
   unread_messages: number
+  pending: PendingItem[]
   projects: Project[]
-  activity: { kind: 'milestone' | 'message'; text: string; project: string; at: string }[]
+  due_milestones: { id: number; title: string; due_date: string; status: Milestone['status']; overdue: boolean; project: string; project_id: number }[]
+  activity: { kind: ActivityKind; text: string; project: string; at: string; url: string }[]
   open_orders: number
   products: LiveProduct[]
   quotes_waiting: { id: number; number: string; service: string; price: string; valid_until: string | null }[]
+}
+
+/** A meeting the client is invited to, from the Meetings service. */
+export type ClientMeeting = {
+  id: number
+  title: string
+  scheduled_start: string
+  scheduled_end: string | null
+  status: 'planned' | 'live'
+  meet_uri: string
+  calendar_link: string
+  response: 'needsAction' | 'accepted' | 'tentative' | 'declined'
+  response_label: string
+  host: string
+  project: string
 }
 
 export function formatDate(value: string | null, withYear = true) {

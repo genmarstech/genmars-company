@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError, postJson } from '../auth/session'
 import { Icon } from '../components/Icon'
 import { Empty, Loading, Panel, PortalLayout } from './PortalLayout'
+import { refreshSummary } from './summaryStore'
 import { timeAgo, useApi, type Message, type Project } from './useApi'
 
 export function Messages() {
@@ -16,6 +17,8 @@ export function Messages() {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'nearest' })
+    // opening the thread marks it read, so the unread count in the menu goes down
+    if (messages.data) refreshSummary()
   }, [messages.data])
 
   const send = async (e: FormEvent) => {
